@@ -42,7 +42,6 @@ const ReviewSchema = new Schema<ReviewFields>({
     timestamps: true,
 });
 
-ReviewSchema.index({ user: 1, establishment: 1 }, { unique: true });
 
 const Review = mongoose.model<ReviewFields>('Review', ReviewSchema);
 export default Review;

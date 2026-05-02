@@ -19,6 +19,10 @@ const EstablishmentSchema = new Schema<EstablishmentFields>({
         type: String,
         required: true,
     },
+    reviewsCount: {
+        type: Number,
+        default: 0,
+    },
     rating: {
         overall: { type: Number, default: 0 },
         quality: { type: Number, default: 0 },

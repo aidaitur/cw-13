@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { createReview } from './reviewsThunks';
+import { createReview, fetchReviews } from './reviewsThunks';
 import { selectReviewCreateLoading } from './reviewsSelectors';
+import { fetchOneEstablishment } from '../establishments/establishmentsThunks';
 
 interface Props {
     establishmentId: string;
@@ -18,18 +19,6 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
         ratingInterior: 5,
     });
 
-    const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        await dispatch(createReview({
-            establishment: establishmentId,
-            text: form.text,
-            ratingQuality: form.ratingQuality,
-            ratingService: form.ratingService,
-            ratingInterior: form.ratingInterior,
-        }));
-        setForm({ text: '', ratingQuality: 5, ratingService: 5, ratingInterior: 5 });
-    };
-
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setForm(prev => ({
@@ -38,9 +27,32 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
         }));
     };
 
+    const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        try {
+                await dispatch(createReview({
+                establishment: establishmentId,
+                text: form.text,
+                ratingQuality: form.ratingQuality,
+                ratingService: form.ratingService,
+                ratingInterior: form.ratingInterior,
+            })).unwrap();
+
+            await dispatch(fetchReviews(establishmentId));
+            await dispatch(fetchOneEstablishment(establishmentId));
+
+            setForm({ text: '', ratingQuality: 5, ratingService: 5, ratingInterior: 5 });
+        } catch (error) {
+               console.error("Failed to post review", error);
+        }
+    };
+
     return (
         <form onSubmit={onSubmit} className="bg-slate-50 p-6 rounded-3xl border border-slate-200 mb-10">
-            <h3 className="text-xl font-black mb-4 uppercase italic tracking-tighter">Leave a Review</h3>
+            <h3 className="text-xl font-black mb-4 uppercase italic tracking-tighter text-slate-800">
+                Leave a Review
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div>

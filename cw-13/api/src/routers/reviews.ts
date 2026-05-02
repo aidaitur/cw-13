@@ -8,15 +8,16 @@ const reviewsRouter = express.Router();
 
 const updateEstablishmentRating = async (establishmentId: string) => {
     const reviews = await Review.find({ establishment: establishmentId });
+    const count = reviews.length;
 
-    if (reviews.length === 0) {
+    if (count === 0) {
         await Establishment.findByIdAndUpdate(establishmentId, {
+            reviewsCount: 0,
             rating: { overall: 0, quality: 0, service: 0, interior: 0 }
         });
         return;
     }
 
-    const count = reviews.length;
     const sumQ = reviews.reduce((acc, r) => acc + r.ratingQuality, 0);
     const sumS = reviews.reduce((acc, r) => acc + r.ratingService, 0);
     const sumI = reviews.reduce((acc, r) => acc + r.ratingInterior, 0);
@@ -24,10 +25,10 @@ const updateEstablishmentRating = async (establishmentId: string) => {
     const avgQ = Math.round((sumQ / count) * 10) / 10;
     const avgS = Math.round((sumS / count) * 10) / 10;
     const avgI = Math.round((sumI / count) * 10) / 10;
-
     const overall = Math.round(((avgQ + avgS + avgI) / 3) * 10) / 10;
 
     await Establishment.findByIdAndUpdate(establishmentId, {
+        reviewsCount: count,
         rating: {
             overall,
             quality: avgQ,
@@ -52,26 +53,29 @@ reviewsRouter.post('/', auth, async (req, res, next) => {
         const userReq = req as RequestWithUser;
         const { establishment, text, ratingQuality, ratingService, ratingInterior } = req.body;
 
-        const overallRating = Math.round(((Number(ratingQuality) + Number(ratingService) + Number(ratingInterior)) / 3) * 10) / 10;
+        const q = Number(ratingQuality) || 5;
+        const s = Number(ratingService) || 5;
+        const i = Number(ratingInterior) || 5;
+
+        const overallRating = Math.round(((q + s + i) / 3) * 10) / 10;
 
         const review = new Review({
             user: userReq.user._id,
             establishment,
             text,
-            ratingQuality: Number(ratingQuality),
-            ratingService: Number(ratingService),
-            ratingInterior: Number(ratingInterior),
-            overallRating
+            ratingQuality: q,
+            ratingService: s,
+            ratingInterior: i,
+            overallRating: overallRating
         });
 
         await review.save();
         await updateEstablishmentRating(establishment);
 
         res.send(review);
-    } catch (e: any) {
-        if (e.code === 11000) return res.status(400).send({error: 'You already left a review'});
-        next(e);
-    }
+     } catch (e) {
+    next(e);
+}
 });
 
 reviewsRouter.delete('/:id', auth, permit('admin'), async (req, res, next) => {

@@ -17,6 +17,7 @@ export interface EstablishmentFields {
     title: string;
     description: string;
     mainImage: string;
+    reviewsCount: number;
     rating: {
         overall: number;
         quality: number;
