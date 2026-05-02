@@ -11,7 +11,6 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
     const dispatch = useAppDispatch();
     const loading = useAppSelector(selectReviewCreateLoading);
 
-    // Приводим названия полей в соответствие с ReviewMutation
     const [form, setForm] = useState({
         text: '',
         ratingQuality: 5,
@@ -19,7 +18,6 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
         ratingInterior: 5,
     });
 
-    // Исправляем TS6385: используем React.FormEvent<HTMLFormElement>
     const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         await dispatch(createReview({
@@ -45,7 +43,6 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
             <h3 className="text-xl font-black mb-4 uppercase italic tracking-tighter">Leave a Review</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                {/* Kitchen / Quality */}
                 <div>
                     <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kitchen (1-5)</label>
                     <input
@@ -59,7 +56,7 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
                         required
                     />
                 </div>
-                {/* Service */}
+
                 <div>
                     <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Service (1-5)</label>
                     <input
@@ -73,7 +70,7 @@ const ReviewForm: React.FC<Props> = ({ establishmentId }) => {
                         required
                     />
                 </div>
-                {/* Interior */}
+
                 <div>
                     <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Interior (1-5)</label>
                     <input

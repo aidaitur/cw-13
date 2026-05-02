@@ -31,15 +31,16 @@ const EstablishmentPage = () => {
         }
     };
 
-    if (loading || !establishment) return <div className="text-center mt-10">Loading...</div>;
+    if (loading || !establishment) return <div className="text-center mt-10 text-slate-500">Loading...</div>;
 
     return (
         <div className="container mx-auto max-w-5xl px-4 py-8">
+
             <div className="bg-white rounded-3xl shadow-xl overflow-hidden mb-10 border border-slate-100">
                 <div className="md:flex">
                     <div className="md:w-1/2 h-[400px]">
                         <img
-                            src={`${apiURL}/uploads/${establishment.mainImage}`}
+                            src={`${apiURL}/${establishment.mainImage}`}
                             alt={establishment.title}
                             className="w-full h-full object-cover"
                         />
@@ -53,72 +54,67 @@ const EstablishmentPage = () => {
                                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Overall</p>
                                 <p className="text-2xl font-black text-pink-600">{establishment.rating.overall.toFixed(1)} / 5</p>
                             </div>
-                            <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Kitchen</p>
-                                <p className="text-lg font-bold text-slate-700">{establishment.rating.quality.toFixed(1)}</p>
-                            </div>
-                            <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Service</p>
-                                <p className="text-lg font-bold text-slate-700">{establishment.rating.service.toFixed(1)}</p>
-                            </div>
-                            <div>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Interior</p>
-                                <p className="text-lg font-bold text-slate-700">{establishment.rating.interior.toFixed(1)}</p>
+                            <div className="space-y-1">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase">Kitchen: <span className="text-slate-700">{establishment.rating.quality.toFixed(1)}</span></p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase">Service: <span className="text-slate-700">{establishment.rating.service.toFixed(1)}</span></p>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase">Interior: <span className="text-slate-700">{establishment.rating.interior.toFixed(1)}</span></p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            {user && <ReviewForm establishmentId={id!} />}
+
+            <div className="mb-12">
+                <h3 className="text-xl font-bold text-slate-800 mb-6">Leave a Review</h3>
+                {user ? (
+                    <ReviewForm establishmentId={id!} />
+                ) : (
+                    <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 text-amber-800 text-center">
+                        Please <span className="font-bold">Login</span> to share your experience and rate this place.
+                    </div>
+                )}
+            </div>
 
             <div className="space-y-6">
-                <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold text-slate-800">Reviews ({reviews.length})</h2>
-                    {user && (
-                        <button className="bg-slate-800 text-white px-6 py-2 rounded-full font-bold text-sm hover:bg-pink-600 transition-colors">
-                            <div className="mb-10">
-                                {user ? (
-                                    <ReviewForm establishmentId={id!} />
-                                ) : (
-                                    <p className="bg-yellow-50 p-4 rounded-xl text-yellow-700 text-sm border border-yellow-100">
-                                        Please login to leave a review.
-                                    </p>
-                                )}
-                            </div>
-                        </button>
-                    )}
-                </div>
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 italic underline decoration-pink-500">
+                    Reviews ({reviews.length})
+                </h2>
 
                 {reviews.length === 0 ? (
-                    <p className="text-slate-400 italic">No reviews yet. Be the first!</p>
+                    <p className="text-slate-400 italic bg-white p-8 rounded-2xl text-center border border-dashed border-slate-200">
+                        No reviews yet. Be the first to rate!
+                    </p>
                 ) : (
                     reviews.map((review) => (
-                        <div key={review._id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <div key={review._id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-pink-200 transition-colors">
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 font-bold">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center text-white font-bold shadow-sm">
                                         {review.user.displayName[0]}
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-slate-800">{review.user.displayName}</h4>
-                                        <p className="text-xs text-slate-400">{new Date(review.createdAt).toLocaleDateString()}</p>
+                                        <p className="text-[10px] text-slate-400 uppercase tracking-tighter">
+                                            {new Date(review.createdAt).toLocaleDateString()}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <span className="bg-slate-100 px-3 py-1 rounded-full text-sm font-bold">
-                                        Rating: {review.overallRating}
+                                    <span className="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-black">
+                                        ★ {review.overallRating.toFixed(1)}
                                     </span>
+
                                     {user?.role === 'admin' && (
                                         <button
                                             onClick={() => removeReview(review._id)}
-                                            className="text-red-500 hover:text-red-700 text-sm font-bold"
+                                            className="bg-red-50 text-red-500 hover:bg-red-500 hover:text-white px-3 py-1 rounded-lg text-xs font-bold transition-all border border-red-100"
                                         >
-                                            Delete
+                                            Delete Review
                                         </button>
                                     )}
                                 </div>
                             </div>
-                            <p className="text-slate-600">{review.text}</p>
+                            <p className="text-slate-600 text-sm leading-relaxed italic">"{review.text}"</p>
                         </div>
                     ))
                 )}

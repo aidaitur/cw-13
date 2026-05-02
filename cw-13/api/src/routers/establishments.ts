@@ -4,6 +4,7 @@ import auth, { RequestWithUser } from "../middleware/auth";
 import permit from "../middleware/permit";
 import Establishment from "../models/Establishment";
 import Review from "../models/Review";
+import Gallery from "../models/Gallery";
 
 const establishmentsRouter = express.Router();
 
@@ -29,15 +30,20 @@ establishmentsRouter.get('/:id', async (req, res, next) => {
 establishmentsRouter.post('/', auth, imagesUpload.single('mainImage'), async (req, res, next) => {
     try {
         const userReq = req as RequestWithUser;
+
         if (req.body.agreement !== 'true') {
             return res.status(400).send({error: 'You must agree to the terms'});
+        }
+
+        if (!req.body.title || !req.body.description) {
+            return res.status(400).send({error: 'Title and description are required'});
         }
 
         const establishment = new Establishment({
             user: userReq.user._id,
             title: req.body.title,
             description: req.body.description,
-            mainImage: req.file ? req.file.filename : null,
+            mainImage: req.file ? 'uploads/' + req.file.filename : null,
         });
 
         await establishment.save();
@@ -49,11 +55,19 @@ establishmentsRouter.post('/', auth, imagesUpload.single('mainImage'), async (re
 
 establishmentsRouter.delete('/:id', auth, permit('admin'), async (req, res, next) => {
     try {
-        const result = await Establishment.deleteOne({_id: req.params.id});
-        if (result.deletedCount === 0) return res.status(404).send({error: 'Not found'});
+
+        const establishment = await Establishment.findById(req.params.id);
+        if (!establishment) {
+            return res.status(404).send({error: 'Establishment not found'});
+        }
+
+        await Establishment.deleteOne({_id: req.params.id});
 
         await Review.deleteMany({establishment: req.params.id});
-        res.send({message: 'Establishment deleted'});
+
+        await Gallery.deleteMany({establishment: req.params.id});
+
+        res.send({message: 'Establishment and all related data (reviews/gallery) deleted successfully'});
     } catch (e) {
         next(e);
     }

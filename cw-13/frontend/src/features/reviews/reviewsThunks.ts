@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { axiosApi } from '../../axiosApi';
 import type {Review, ReviewMutation} from '../../types';
 import { fetchOneEstablishment } from '../establishments/establishmentsThunks';
+import type {RootState} from '../../app/store';
 
 export const fetchReviews = createAsyncThunk<Review[], string>(
     'reviews/fetchByEstablishment',
@@ -11,10 +12,14 @@ export const fetchReviews = createAsyncThunk<Review[], string>(
     }
 );
 
-export const createReview = createAsyncThunk<void, ReviewMutation>(
+export const createReview = createAsyncThunk<void, ReviewMutation, { state: RootState }>(
     'reviews/create',
-    async (reviewMutation, { dispatch }) => {
-        await axiosApi.post('/reviews', reviewMutation);
+    async (reviewMutation, { dispatch, getState }) => {
+         const token = getState().users.user?.token;
+
+        await axiosApi.post('/reviews', reviewMutation, {
+            headers: { 'Authorization': token }
+        });
         dispatch(fetchOneEstablishment(reviewMutation.establishment));
         dispatch(fetchReviews(reviewMutation.establishment));
     }

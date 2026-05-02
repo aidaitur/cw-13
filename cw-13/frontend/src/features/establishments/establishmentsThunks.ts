@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { axiosApi } from '../../axiosApi';
-import type {Establishment, EstablishmentMutation} from '../../types';
+import type { Establishment, EstablishmentMutation } from '../../types';
+import type { RootState } from '../../app/store';
 
 export const fetchEstablishments = createAsyncThunk<Establishment[]>(
     'establishments/fetchAll',
@@ -18,9 +19,9 @@ export const fetchOneEstablishment = createAsyncThunk<Establishment, string>(
     }
 );
 
-export const createEstablishment = createAsyncThunk<void, EstablishmentMutation>(
+export const createEstablishment = createAsyncThunk<void, EstablishmentMutation, { state: RootState }>(
     'establishments/create',
-    async (establishmentMutation) => {
+    async (establishmentMutation, { getState }) => {
         const formData = new FormData();
         formData.append('title', establishmentMutation.title);
         formData.append('description', establishmentMutation.description);
@@ -30,13 +31,21 @@ export const createEstablishment = createAsyncThunk<void, EstablishmentMutation>
             formData.append('mainImage', establishmentMutation.mainImage);
         }
 
-        await axiosApi.post('/establishments', formData);
+        const token = getState().users.user?.token;
+
+        await axiosApi.post('/establishments', formData, {
+            headers: { 'Authorization': token }
+        });
     }
 );
 
-export const deleteEstablishment = createAsyncThunk<void, string>(
+export const deleteEstablishment = createAsyncThunk<void, string, { state: RootState }>(
     'establishments/delete',
-    async (id) => {
-        await axiosApi.delete(`/establishments/${id}`);
+    async (id, { getState }) => {
+        const token = getState().users.user?.token;
+
+        await axiosApi.delete(`/establishments/${id}`, {
+            headers: { 'Authorization': token }
+        });
     }
 );
