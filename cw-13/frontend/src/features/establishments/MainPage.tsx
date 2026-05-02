@@ -31,7 +31,7 @@ const MainPage = () => {
                     >
                         <div className="relative h-56 overflow-hidden">
                             <img
-                                src={`${apiURL}/uploads/${item.mainImage}`}
+                                src={`${apiURL}/${item.mainImage}`}
                                 alt={item.title}
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                             />

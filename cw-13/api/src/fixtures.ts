@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import config from './config';
 import User from './models/User';
 import Establishment from './models/Establishment';
-import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 
 const run = async () => {
     await mongoose.connect(config.mongoose.db);
@@ -17,22 +17,27 @@ const run = async () => {
         console.log('Collections not found, skipping drop...');
     }
 
-    const [admin, user] = await User.create([
-        {
-            email: 'admin@critic.com',
-            displayName: 'System Admin',
-            password: '123',
-            role: 'admin',
-            token: crypto.randomUUID(),
-        },
-        {
-            email: 'user@test.com',
-            displayName: 'John Doe',
-            password: '123',
-            role: 'user',
-            token: crypto.randomUUID(),
-        }
-    ]);
+    const adminToken = jwt.sign({ role: 'admin' }, 'secret_key');
+
+    const admin = new User({
+        email: 'admin@critic.com',
+        displayName: 'System Admin',
+        password: '123',
+        role: 'admin',
+        token: adminToken
+    });
+    await admin.save();
+
+    const userToken = jwt.sign({ role: 'user' }, 'secret_key');
+
+    const user = new User({
+        email: 'user@test.com',
+        displayName: 'John Doe',
+        password: '123',
+        role: 'user',
+        token: userToken
+    });
+    await user.save();
 
     await Establishment.create([
         {

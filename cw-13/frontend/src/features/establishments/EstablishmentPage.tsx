@@ -3,11 +3,13 @@ import { useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchOneEstablishment } from './establishmentsThunks';
 import { fetchReviews, deleteReview } from '../reviews/reviewsThunks';
+import { fetchGallery, deleteGalleryImage } from '../gallery/galleryThunks';
 import { selectEstablishment, selectSingleLoading } from './establishmentsSelectors';
 import { selectReviews } from '../reviews/reviewsSelectors';
 import { selectUser } from '../users/usersSelectors';
 import { apiURL } from '../../constants';
 import ReviewForm from '../reviews/ReviewForm';
+import GalleryForm from '../gallery/GalleryForm';
 
 const EstablishmentPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -15,6 +17,7 @@ const EstablishmentPage = () => {
 
     const establishment = useAppSelector(selectEstablishment);
     const reviews = useAppSelector(selectReviews);
+    const gallery = useAppSelector((state) => state.gallery.items);
     const loading = useAppSelector(selectSingleLoading);
     const user = useAppSelector(selectUser);
 
@@ -22,12 +25,20 @@ const EstablishmentPage = () => {
         if (id) {
             dispatch(fetchOneEstablishment(id));
             dispatch(fetchReviews(id));
+            dispatch(fetchGallery(id));
         }
     }, [dispatch, id]);
 
     const removeReview = async (reviewId: string) => {
         if (id && window.confirm('Are you sure you want to delete this review?')) {
             await dispatch(deleteReview({ reviewId, establishmentId: id }));
+        }
+    };
+
+    const removePhoto = async (photoId: string) => {
+        if (window.confirm('Are you sure you want to delete this photo?')) {
+            await dispatch(deleteGalleryImage(photoId));
+            if (id) dispatch(fetchGallery(id));
         }
     };
 
@@ -62,6 +73,38 @@ const EstablishmentPage = () => {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div className="mb-12">
+                <h2 className="text-2xl font-bold text-slate-800 mb-6 underline decoration-slate-200">Gallery</h2>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    {gallery.length === 0 ? (
+                        <p className="text-slate-400 italic col-span-full text-center py-4">No photos in gallery yet.</p>
+                    ) : (
+                        gallery.map((photo) => (
+                            <div key={photo._id} className="relative aspect-square rounded-2xl overflow-hidden shadow-sm group">
+                                <img
+                                    src={`${apiURL}/${photo.image}`}
+                                    className="w-full h-full object-cover"
+                                    alt="Gallery item"
+                                />
+                                {user?.role === 'admin' && (
+                                    <button
+                                        onClick={() => removePhoto(photo._id)}
+                                        className="absolute top-2 right-2 bg-red-600 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {user && <GalleryForm establishmentId={id!} />}
             </div>
 
             <div className="mb-12">

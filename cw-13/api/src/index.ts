@@ -6,13 +6,15 @@ import usersRouter from "./routers/users";
 import establishmentsRouter from "./routers/establishments";
 import reviewsRouter from "./routers/reviews";
 import galleriesRouter from "./routers/galleries";
+import path from 'path';
 
 const app = express();
 const port = 8000;
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public'));
+app.use('/uploads', express.static(path.join(__dirname, 'public/images')));
+app.use('/fixtures', express.static(path.join(__dirname, '..', 'public', 'fixtures')));
 
 app.use('/users', usersRouter);
 app.use('/establishments', establishmentsRouter);
