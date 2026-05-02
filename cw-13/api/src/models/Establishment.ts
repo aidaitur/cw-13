@@ -1,0 +1,32 @@
+import mongoose, { Schema, Types } from 'mongoose';
+
+const EstablishmentSchema = new Schema({
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+    },
+    title: {
+        type: String,
+        required: true,
+    },
+    description: {
+        type: String,
+        required: true,
+    },
+    mainImage: {
+        type: String,
+        required: true,
+    },
+    rating: {
+        overall: { type: Number, default: 0 },
+        quality: { type: Number, default: 0 },
+        service: { type: Number, default: 0 },
+        interior: { type: Number, default: 0 },
+    },
+}, {
+    timestamps: true,
+});
+
+const Establishment = mongoose.model('Establishment', EstablishmentSchema);
+export default Establishment;
