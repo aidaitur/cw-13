@@ -18,11 +18,17 @@ galleriesRouter.get('/:id', async (req, res, next) => {
 galleriesRouter.post('/', auth, imagesUpload.single('image'), async (req, res, next) => {
     try {
         const userReq = req as RequestWithUser;
+
+        if (!req.file) {
+            return res.status(400).send({ error: 'Image is required' });
+        }
+
         const photo = new Gallery({
             user: userReq.user._id,
             establishment: req.body.establishment,
-            image: req.file ? req.file.filename : null,
+            image: req.file.filename,
         });
+
         await photo.save();
         res.send(photo);
     } catch (e) {
