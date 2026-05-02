@@ -1,6 +1,7 @@
-import mongoose, { Schema, Types } from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
+import { EstablishmentFields } from "../types";
 
-const EstablishmentSchema = new Schema({
+const EstablishmentSchema = new Schema<EstablishmentFields>({
     user: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -28,5 +29,5 @@ const EstablishmentSchema = new Schema({
     timestamps: true,
 });
 
-const Establishment = mongoose.model('Establishment', EstablishmentSchema);
+const Establishment = mongoose.model<EstablishmentFields>('Establishment', EstablishmentSchema);
 export default Establishment;

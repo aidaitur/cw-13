@@ -1,6 +1,7 @@
 import mongoose, { Schema } from 'mongoose';
+import { ReviewFields } from "../types";
 
-const ReviewSchema = new Schema({
+const ReviewSchema = new Schema<ReviewFields>({
     user: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -43,5 +44,5 @@ const ReviewSchema = new Schema({
 
 ReviewSchema.index({ user: 1, establishment: 1 }, { unique: true });
 
-const Review = mongoose.model('Review', ReviewSchema);
+const Review = mongoose.model<ReviewFields>('Review', ReviewSchema);
 export default Review;

@@ -1,6 +1,7 @@
 import mongoose, { Schema } from 'mongoose';
+import { GalleryFields } from "../types";
 
-const GallerySchema = new Schema({
+const GallerySchema = new Schema<GalleryFields>({
     user: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -19,5 +20,5 @@ const GallerySchema = new Schema({
     timestamps: true,
 });
 
-const Gallery = mongoose.model('Gallery', GallerySchema);
+const Gallery = mongoose.model<GalleryFields>('Gallery', GallerySchema);
 export default Gallery;
